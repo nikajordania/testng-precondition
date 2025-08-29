@@ -47,6 +47,7 @@ public class ScenarioPreconditionListener implements IClassListener, IInvokedMet
             runner.setDefaultSuiteName("Precondition Suite");
             runner.setDefaultTestName("Scenario Precondition Tests");
             runner.setVerbose(0);
+            runner.addListener(new PreconditionInstanceDataListener());
             runner.run();
 
             if (runner.hasFailure() || runner.hasSkip()) {
@@ -70,12 +71,6 @@ public class ScenarioPreconditionListener implements IClassListener, IInvokedMet
     @Override
     public void beforeInvocation(IInvokedMethod method, ITestResult testResult) {
         Class<?> clazz = method.getTestMethod().getTestClass().getRealClass();
-
-        if (PreconditionContext.get(clazz) != null) {
-            Object instance = testResult.getInstance();
-            PreconditionContext.put(clazz, instance);
-        }
-
         if (ScenarioPreconditionListener.hasPreconditionFailed(clazz)) {
             testResult.setStatus(ITestResult.FAILURE);
             testResult.setThrowable(new RuntimeException("Preconditions failed for class: " + clazz.getCanonicalName()));
